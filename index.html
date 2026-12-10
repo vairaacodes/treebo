@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sunny’s Tree Adventure</title>
+<!--
+  Host on GitHub Pages: put this file in the repo root.
+  Optional voice recordings (your daughter's voice) go in an audio/ folder as MP3s.
+  Open the page with #script on the end of the address to see all 20 lines and their file names.
+  f1-en.mp3 ... f12-en.mp3 = facts, g1-g4 = game intros, w1 = star cheer, h1-h3 = hello lines.
+  If a recording is missing, the phone reads the line aloud instead.
+-->
+<style>
+:root{--leaf:#2f8f5b;--deep:#1f6f4a;--lime:#8ed081;--sun:#ffd24a;--bark:#7a4b2a;--ink:#173b2b}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:var(--ink);background:linear-gradient(#bfe6f5,#e9f7d8 75%);display:flex;justify-content:center}
+main{width:min(100%,460px);padding:max(12px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));text-align:center}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:1.45rem;margin:0;color:var(--deep);text-align:left;line-height:1.1}
+.tools button{font:inherit;min-width:40px;height:36px;padding:0 10px;border-radius:999px;border:2px solid var(--deep);background:#fff;color:var(--deep);cursor:pointer}
+.tools button[aria-pressed="true"]{background:var(--deep);color:#fff}
+#trail{display:flex;gap:6px;margin:10px 0 4px}
+.stop{flex:1;background:#fff;border-radius:14px;padding:6px 2px;font-size:.68rem;line-height:1.15;border:3px solid transparent}
+.stop .e{display:block;font-size:1.5rem}
+.stop.done{border-color:var(--leaf);background:#eaf7dc}
+.stop.done .e::after{content:"⭐";font-size:1rem}
+.stop.now{border-color:var(--sun)}
+.legend{font-size:.78rem;margin:2px 0 4px}
+#guide{font-weight:700;font-size:1.05rem;margin:6px 0}
+.scene{position:relative;aspect-ratio:400/460;width:min(100%,calc(40vh*400/460));margin:0 auto}
+.scene svg{width:100%;height:100%;display:block}
+.rays{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spot{position:absolute;width:80px;height:76px;transform:translate(-50%,-50%);border-radius:18px;border:3px solid var(--leaf);background:#fff;color:var(--ink);font:inherit;font-size:1.7rem;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;animation:ring 2s infinite}
+.sl{font-size:.62rem;font-weight:700;margin-top:4px}
+.spot::before{content:"👆";position:absolute;top:-30px;font-size:1.4rem;animation:bob 1s ease-in-out infinite}
+.spot.done{animation:none;background:#eaf7dc}
+.spot.done::before{content:"⭐";animation:none;top:-14px;right:-10px;left:auto;font-size:1.3rem}
+@keyframes ring{0%{box-shadow:0 0 0 0 rgba(47,143,91,.6)}70%,100%{box-shadow:0 0 0 16px rgba(47,143,91,0)}}
+@keyframes bob{50%{transform:translateY(6px)}}
+#smile{display:block}
+.m{display:none;transform-box:fill-box;transform-origin:center}
+.talking #smile{display:none}
+.talking .m{display:block;animation:chat .26s infinite alternate}
+@keyframes chat{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.sleep .eye{animation:none;transform:scaleY(.08)}
+.zz{display:none;font-size:30px}
+.sleep .zz{display:block}
+#bubble{position:relative;background:#fff;border-radius:20px;padding:16px;margin-top:14px;min-height:130px}
+#bubble::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:0;border-bottom-color:#fff}
+.say{font-size:1.3rem;line-height:1.4;margin:0 0 10px}
+.row2{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.pill{font:inherit;font-size:1.05rem;padding:9px 16px;margin:4px;border-radius:999px;border:0;background:var(--leaf);color:#fff;cursor:pointer}
+.pill.sm{font-size:.9rem;padding:7px 13px;background:var(--bark)}
+.pill.big{font-size:1.25rem;padding:13px 26px;margin-top:10px}
+.link{background:none;border:0;font:inherit;font-size:.85rem;color:var(--deep);text-decoration:underline;margin-top:14px;cursor:pointer}
+.tools button:focus-visible,.pill:focus-visible,.link:focus-visible,.spot:focus-visible,.hid:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.tip{font-size:.95rem;font-weight:600;margin:0 0 6px}
+.bar{height:14px;border-radius:9px;background:#e4eed8;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--sun));transition:width .25s}
+.play{position:relative;height:210px;border-radius:16px;overflow:hidden;background:linear-gradient(#d9f1ff,#eaf8e0)}
+.item{position:absolute;bottom:-50px;font-size:2.6rem;background:none;border:0;padding:0;cursor:pointer;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-280px)}}
+.play.leafy{background:radial-gradient(circle at 30% 40%,#3f9d4a,#2f8f5b 60%,#1f6f4a)}
+.hid{position:absolute;font-size:1.9rem;background:none;border:0;padding:0;cursor:pointer;z-index:1;transition:transform .2s}
+.hid.found{transform:scale(1.7);filter:drop-shadow(0 0 6px #ffd24a)}
+.lf{position:absolute;font-size:2.4rem;pointer-events:none;z-index:2}
+.play.soil{background:linear-gradient(#8a5a2b,#5a3a22);cursor:pointer}
+.play svg{position:absolute;inset:0;width:100%;height:100%}
+.water{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:2.4rem}
+.tapme{position:absolute;top:8px;left:0;right:0;color:#fff;font-weight:700}
+.ecoe{font-size:3.2rem;margin-top:16px}
+.ecot{font-size:1.15rem;margin:6px 8px 10px}
+.start{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:linear-gradient(#bfe6f5,#e9f7d8)}
+.start[hidden]{display:none}
+#se{font-size:5rem}
+.start h2{margin:0;color:var(--deep)}
+.fall{position:fixed;top:-2rem;font-size:1.6rem;pointer-events:none;animation:fall 3s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.sv{max-width:460px;margin:auto;padding:16px;text-align:left}
+@media (prefers-reduced-motion:reduce){.spot,.spot::before,.m,.eye,.rays{animation:none}}
+.reward{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.reward[hidden]{display:none}
+.reward.t2{background:#2f8f5b;color:#fff}
+.reward.t3{background:#ffd24a;color:#173b2b}
+#rEmoji{font-size:7rem;line-height:1}
+#rTitle{font-size:2.2rem;margin:0}
+#rSticker{font-size:2.3rem;font-weight:800;margin:12px 0}
+#rText{font-size:1.4rem;margin:0 0 16px}
+.reward .pill{font-size:1.3rem;padding:14px 26px;background:#fff;color:#173b2b}
+.reward .pill.alt{background:transparent;border:2px solid currentColor;color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1 id="title">🌳 Sunny’s Tree Adventure</h1>
+    <div class="tools"><button type="button" id="amb" aria-pressed="false" aria-label="Forest sounds">🔈</button></div></div>
+  <div id="trail"></div>
+  <p class="legend">⭐ Win all 4 games = sticker · 🌟 no mistakes = special sticker</p>
+  <p id="guide"></p>
+  <div class="scene"><svg id="tree" class="sleep" viewBox="0 0 400 460" aria-hidden="true">
+      <g transform="translate(335 58)"><g class="rays" stroke="#ffb703" stroke-width="5" stroke-linecap="round"><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(0)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(45)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(90)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(135)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(180)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(225)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(270)"/><line x1="0" y1="-40" x2="0" y2="-52" transform="rotate(315)"/></g><circle r="30" fill="#ffd23f"/><circle cx="-10" cy="-5" r="3.5" fill="#173b2b"/><circle cx="10" cy="-5" r="3.5" fill="#173b2b"/><path d="M-11 7 Q0 18 11 7" fill="none" stroke="#173b2b" stroke-width="3" stroke-linecap="round"/><circle cx="-19" cy="5" r="4" fill="#ff9e7a" opacity=".7"/><circle cx="19" cy="5" r="4" fill="#ff9e7a" opacity=".7"/></g>
+      <path d="M0 335 Q200 305 400 335 V460 H0Z" fill="#5fb55f"/>
+      <path d="M0 372 Q200 352 400 372 V460 H0Z" fill="#5a3a22"/>
+      <g fill="none" stroke="#a9744a" stroke-width="6" stroke-linecap="round">
+        <path d="M200 368 C170 392 150 408 115 420"/>
+        <path d="M200 368 C232 395 262 408 292 428"/>
+        <path d="M200 368 C198 395 205 420 200 448"/>
+      </g>
+      <path d="M180 372 Q190 300 184 225 H216 Q210 300 220 372Z" fill="#7a4b2a"/>
+      <g fill="#1f6f4a">
+        <circle cx="200" cy="135" r="92"/><circle cx="122" cy="190" r="64"/><circle cx="278" cy="190" r="64"/>
+      </g>
+      <g fill="#2f8f5b">
+        <circle cx="200" cy="160" r="82"/><circle cx="140" cy="200" r="52"/><circle cx="262" cy="200" r="52"/>
+      </g>
+    <g class="eye"><circle cx="170" cy="168" r="10" fill="#fff"/><circle cx="173" cy="170" r="5" fill="#173b2b"/></g>
+<g class="eye"><circle cx="230" cy="168" r="10" fill="#fff"/><circle cx="227" cy="170" r="5" fill="#173b2b"/></g>
+<circle cx="148" cy="196" r="9" fill="#ff9eb0" opacity=".9"/><circle cx="252" cy="196" r="9" fill="#ff9eb0" opacity=".9"/>
+<path id="smile" d="M180 196 Q200 216 220 196" fill="none" stroke="#173b2b" stroke-width="4" stroke-linecap="round"/>
+<ellipse class="m" cx="200" cy="204" rx="13" ry="10" fill="#5a2a2a"/>
+<text class="zz" x="238" y="118">💤</text></svg></div>
+  <section id="bubble" aria-live="polite"><div id="body"></div></section>
+  <button type="button" class="link" id="restart">↺ Restart</button>
+</main>
+<div class="start" id="start"><div id="se">🌳💤</div><h2>Sunny is sleeping…</h2><p>Turn the volume up 🔊</p>
+  <button type="button" class="pill big" id="wake">👋 Wake Sunny up!</button></div>
+<section class="sv" id="scriptView" hidden></section>
+<div class="reward" id="reward" hidden role="dialog" aria-modal="true">
+  <div id="rEmoji"></div>
+  <h2 id="rTitle"></h2>
+  <p id="rSticker"></p>
+  <p id="rText"></p>
+  <button type="button" class="pill" id="rGiven"></button>
+  <button type="button" class="pill" id="rNext" hidden></button>
+  <button type="button" class="pill alt" id="rClose"></button>
+</div>
+<script>
+const FACTS=[
+ "Trees give us fresh air to breathe.",
+ "Leaves are tiny kitchens. They use sunlight to make food, and they give out oxygen.",
+ "On a hot day, the ground in a tree’s shade can be much cooler than ground in the sun.",
+ "Trees are homes for birds, squirrels, bees and many tiny insects.",
+ "Baya weaver birds weave hanging nests, and they often choose palm trees.",
+ "The palmyra is Tamil Nadu’s state tree. In Cyclone Gaja, most palmyra trees stood firm while many coconut trees snapped.",
+ "Tree roots hold the soil and stop it from washing away.",
+ "Roots drink water from the ground for the whole tree.",
+ "Tiny fungus threads help roots find water and food in the soil. The tree pays them back with sugar!",
+ "Plant a sapling and give it water. One day it will grow into a big tree.",
+ "Put trash in the bin, and reuse bags and bottles.",
+ "If your seed ball is a drumstick, it grows into a fast tree with leaves and pods you can eat!"
+]; // friend c owns facts c*3 .. c*3+2 (audio f1 ... f12)
+const SPOTS=[
+ {icon:"💨",x:25,y:25,label:"Fresh air"},{icon:"🐦",x:75,y:32,label:"Animal homes"},
+ {icon:"🌱",x:50,y:89,label:"Strong roots"},{icon:"🌍",x:15,y:73,label:"Help the Earth"}
+];
+const HELLO=[
+ "Hello! I’m Sunny, the talking tree! Tap a friend on my tree to begin our adventure.",
+ "Tickle, tickle! That makes my leaves giggle!",
+ "Tap my glowing friends to hear my story."
+];
+const ACTS=[["🚿","Turn off the tap while brushing",1],["🗑️","Throw trash on the road",0],["🌱","Plant a sapling",1],
+ ["♻️","Reuse a bottle",1],["🪓","Cut a tree just for fun",0],["🚰","Leave the tap running",0],["💡","Switch off lights you don’t need",1]];
+const GAMES=[
+ {tip:"Pop the 🫧 bubbles. Avoid the 🌫️ smoke!",say:"Let’s play! Pop the oxygen bubbles. Watch out for the smoke!",goal:6,start:gBubbles},
+ {tip:"Find the 4 hidden animals!",say:"Let’s play! Four animals are hiding in my leaves. Can you find them?",goal:4,start:gHide},
+ {tip:"Tap fast to grow the roots down to the water!",say:"Let’s play! Tap to grow the roots down to the water!",goal:7,start:gRoots},
+ {tip:"Does it help Earth or hurt Earth?",say:"Let’s play! Does it help Earth, or hurt Earth?",goal:5,start:gEco}
+];
+const WIN="Hooray! You earned a star!";
+const $=s=>document.querySelector(s);
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+function el(tag,cls,txt,fn){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;if(fn){e.type="button";e.onclick=fn}return e}
+
+let step="idle",kind="hi",cur=null,line="",gs=null,helloI=0,hi=1,audio=null,tok=0,rTier=2,mistakes=0;
+const lang="en";
+const stars=new Set(),claimed=new Set(),fcnt=[0,0,0,0]; // fcnt kept across visitors so facts rotate
+
+/* sounds made by the browser, no files needed */
+let ac;
+function tone(f,t,d){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime+t;
+    o.type="triangle";o.frequency.value=f;
+    g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+d);
+    o.connect(g);g.connect(ac.destination);o.start(n);o.stop(n+d);
+  }catch(e){}
+}
+const chime=ok=>ok?(tone(660,0,.15),tone(880,.15,.3)):tone(180,0,.35);
+
+
+
+function pop(){tone(520,0,.08);tone(780,.06,.1)}
+function miss(){mistakes++}
+const VOICE_GAIN=2.5; // raise (e.g. 3) for a very noisy hall
+let vg=null;
+function boost(a){
+  if(location.protocol.indexOf("http")!==0)return; // recordings are only boosted on the hosted page
+  try{
+    const c=ctx();
+    if(!vg){
+      vg=c.createGain();vg.gain.value=VOICE_GAIN;
+      const lim=c.createDynamicsCompressor();
+      lim.threshold.value=-10;lim.knee.value=0;lim.ratio.value=20;lim.attack.value=.003;lim.release.value=.15;
+      vg.connect(lim);lim.connect(c.destination);
+    }
+    c.createMediaElementSource(a).connect(vg);
+  }catch(e){}
+}
+
+/* the tree talks: auto-plays your daughter's recording, phone voice as backup */
+function talk(on){$("#tree").classList.toggle("talking",on)}
+function stopSound(){
+  tok++;duckTo(1);
+  if(audio){audio.pause();audio=null}
+  if("speechSynthesis" in window)speechSynthesis.cancel();
+  talk(false);
+}
+function speak(text,end){
+  const my=tok,t0=Date.now(),minMs=text.length*60+600;
+  const done=()=>{if(my!==tok)return;duckTo(1);talk(false);if(end)end()};
+  if(!("speechSynthesis" in window)){setTimeout(done,Math.max(1500,minMs));return}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="en-IN";u.rate=.9;
+  let f=false;const once=()=>{if(f)return;f=true;const e=Date.now()-t0;setTimeout(done,e<text.length*40?minMs-e:0)}; // if the phone voice fails instantly, still give time to read
+  u.onstart=()=>talk(true);u.onend=u.onerror=once;
+  setTimeout(once,text.length*95+2500);
+  duckTo(.08);speechSynthesis.speak(u);
+}
+function voice(key,text,cb){
+  stopSound();
+  const my=tok;let over=false,fell=false;
+  const end=()=>{if(over||my!==tok)return;over=true;duckTo(1);talk(false);if(cb)cb()};
+  const fb=()=>{if(fell)return;fell=true;speak(text,end)};
+  const a=new Audio("audio/"+key+"-en.mp3");
+  boost(a);audio=a;duckTo(.08);
+  a.onplaying=()=>talk(true);a.onended=end;a.onerror=fb;a.play().catch(fb);
+}
+/* forest sounds made by the browser: wind, random bird chirps, tap-the-tree rustle */
+let amb=null,ambOn=false,wl=null;
+function ctx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();return ac}
+function noiseBuf(c,brown){
+  const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let l=0;
+  for(let i=0;i<d.length;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5}else d[i]=w}
+  return b;
+}
+function duckTo(v){if(amb&&ac)amb.out.gain.setTargetAtTime(.5*v,ac.currentTime,.1)}
+function chirp(v){
+  const c=ctx(),t=c.currentTime,n=2+Math.floor(Math.random()*3),base=2200+Math.random()*1800;
+  for(let i=0;i<n;i++){
+    const o=c.createOscillator(),g=c.createGain(),s=t+i*.13;
+    o.type="sine";o.frequency.setValueAtTime(base,s);o.frequency.exponentialRampToValueAtTime(base*1.5,s+.08);
+    g.gain.setValueAtTime(.001,s);g.gain.linearRampToValueAtTime(v||.08,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+.1);
+    o.connect(g);g.connect(amb?amb.out:c.destination);o.start(s);o.stop(s+.12);
+  }
+}
+function chirpLoop(){if(!ambOn)return;chirp();amb.timer=setTimeout(chirpLoop,2500+Math.random()*4500)}
+function rustle(){
+  const c=ctx(),s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;
+  s.buffer=noiseBuf(c,false);f.type="highpass";f.frequency.value=1800;
+  g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.8);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start();s.stop(t+.8);
+}
+function startAmb(){
+  const c=ctx(),out=c.createGain(),src=c.createBufferSource(),f=c.createBiquadFilter(),w=c.createGain(),lfo=c.createOscillator(),lg=c.createGain();
+  out.gain.value=.5;out.connect(c.destination);
+  src.buffer=noiseBuf(c,true);src.loop=true;
+  f.type="bandpass";f.frequency.value=600;f.Q.value=.5;w.gain.value=.35;
+  lfo.frequency.value=.15;lg.gain.value=.2;lfo.connect(lg);lg.connect(w.gain);
+  src.connect(f);f.connect(w);w.connect(out);src.start();lfo.start();
+  amb={out,src,lfo,timer:null};ambOn=true;chirpLoop();
+  try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(l=>{wl=l}).catch(()=>{})}catch(e){}
+}
+function stopAmb(){
+  ambOn=false;
+  if(amb){clearTimeout(amb.timer);try{amb.src.stop();amb.lfo.stop()}catch(e){}amb=null}
+  if(wl){wl.release();wl=null}
+}
+
+
+function celebrate(cnt){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  for(let n=0;n<(cnt||16);n++){
+    const s=document.createElement("span");
+    s.className="fall";s.textContent="🍃";
+    s.style.left=Math.random()*95+"vw";
+    s.style.animationDelay=Math.random()*1.2+"s";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),4500);
+  }
+}
+
+/* the adventure: tap a friend -> Sunny tells 2 facts (auto) -> mini game -> star */
+function narrate(lines,done){
+  let i=0;
+  const next=()=>{
+    if(i>=lines.length){done();return}
+    const L=lines[i++];line=L.text;render();voice(L.key,L.text,next);
+  };
+  next();
+}
+function tapSpot(c){
+  endGame();cur=c;step="story";
+  const k=fcnt[c]++%3;
+  narrate([0,1].map(j=>{const i=c*3+(k+j)%3;return{key:"f"+(i+1),text:FACTS[i]}}),()=>startGame(c));
+}
+function startGame(c){
+  const G=GAMES[c];
+  gs={c,n:0,goal:G.goal,timer:null,done:false};step="game";render();
+  voice("g"+(c+1),G.say);
+  G.start($("#play"));
+  $("#bubble").scrollIntoView({behavior:"smooth",block:"end"});
+}
+function endGame(){if(gs){clearInterval(gs.timer);gs=null}}
+function bump(){
+  if(!gs)return;
+  $("#fill").style.width=Math.min(100,gs.n/gs.goal*100)+"%";
+  if(gs.n>=gs.goal&&!gs.done){gs.done=true;clearInterval(gs.timer);setTimeout(win,gs.c===3?1300:500)}
+}
+function win(){
+  if(!gs)return;
+  const c=gs.c;endGame();
+  stars.add(c);chime(true);celebrate(10);
+  step="idle";kind="star";cur=null;render();scrollTo({top:0,behavior:"smooth"});
+  voice("w1",WIN,()=>{if(stars.size===4)showReward(mistakes?2:3)});
+}
+function gBubbles(f){
+  const add=()=>{
+    const bad=Math.random()<.3;
+    const b=el("button","item",bad?"🌫️":"🫧",()=>{
+      if(!b.isConnected||!gs)return;
+      if(bad){miss();gs.n=Math.max(0,gs.n-1);chime(false)}else{gs.n++;pop()}
+      b.remove();bump();
+    });
+    b.style.left=(6+Math.random()*78)+"%";b.style.animationDuration=(3.6+Math.random()*1.6)+"s";
+    b.onanimationend=()=>b.remove();f.append(b);
+  };
+  add();gs.timer=setInterval(add,650);
+}
+function gHide(f){
+  f.classList.add("leafy");
+  const slots=shuffle([[12,22],[78,18],[45,10],[20,62],[72,58],[48,68],[86,42],[8,42]]).slice(0,4);
+  ["🐿️","🦉","🐦","🐝"].forEach((a,i)=>{
+    const b=el("button","hid",a);b.type="button";
+    b.style.left=slots[i][0]+"%";b.style.top=slots[i][1]+"%";
+    b.onclick=()=>{if(!gs||b.classList.contains("found"))return;b.classList.add("found");gs.n++;pop();bump()};
+    const l=el("span","lf","🍃");l.style.left=(slots[i][0]+5)+"%";l.style.top=(slots[i][1]+6)+"%";
+    f.append(b,l);
+  });
+  for(let i=0;i<5;i++){const l=el("span","lf","🍃");l.style.left=Math.random()*88+"%";l.style.top=Math.random()*80+"%";f.append(l)}
+}
+function gRoots(f){
+  f.classList.add("soil");
+  f.innerHTML='<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline id="rt" points="50,0" fill="none" stroke="#c9915f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><div class="tapme">Tap! Tap! Tap!</div><div class="water">💧</div>';
+  f.onclick=()=>{
+    if(!gs||gs.n>=gs.goal)return;
+    gs.n++;
+    const r=$("#rt");
+    r.setAttribute("points",r.getAttribute("points")+" "+(50+(Math.random()-.5)*34).toFixed(1)+","+(gs.n/gs.goal*80).toFixed(1));
+    pop();bump();
+  };
+}
+function gEco(f){
+  const list=shuffle(ACTS).slice(0,5);let i=0;
+  const show=()=>{
+    const [e,t,g]=list[i];
+    f.textContent="";f.append(el("div","ecoe",e),el("p","ecot",t));
+    const row=el("div","row2");
+    [["👍 Helps Earth",1],["👎 Hurts Earth",0]].forEach(([lab,v])=>row.append(el("button","pill",lab,()=>{
+      if(!gs)return;
+      const ok=v===g;if(!ok)miss();chime(ok);
+      f.textContent="";
+      f.append(el("div","ecoe",ok?"😊🌍":"😢🌍"),el("p","ecot",ok?"Yes! Earth is happy!":(g?"That one helps Earth!":"Oh no, that hurts Earth!")));
+      gs.n++;bump();
+      if(gs.n<gs.goal)setTimeout(()=>{i++;show()},1300);
+    })));
+    f.append(row);
+    if(i>0){stopSound();speak(t)}
+  };
+  show();
+}
+
+function showReward(tier){
+  rTier=tier;
+  const o=$("#reward"),done=claimed.has(tier);
+  o.className="reward t"+tier;
+  $("#rEmoji").textContent=tier===3?"🌟":"⭐";
+  $("#rTitle").textContent=tier===3?"🌟 Tree Hero":"🌳 Tree Friend";
+  $("#rSticker").textContent=tier===3?"🌟 SPECIAL STICKER":"⭐ 1 STAR STICKER";
+  $("#rText").textContent=done?"✅ Sticker given. Thank you!":"Show this screen to the Tree Guide!";
+  $("#rGiven").hidden=done;$("#rNext").hidden=!done;
+  $("#rGiven").textContent="Sticker given ✓";$("#rClose").textContent="Close";$("#rNext").textContent="↺ Next visitor";
+  o.hidden=false;
+}
+function resetAll(){
+  endGame();stopSound();stars.clear();claimed.clear();mistakes=0;
+  step="idle";kind="hi";cur=null;$("#reward").hidden=true;render();
+}
+
+function render(){
+  const b=$("#body"),n=stars.size;
+  const tr=$("#trail");tr.textContent="";
+  SPOTS.forEach((s,i)=>{
+    const d=el("div","stop"+(stars.has(i)?" done":"")+(cur===i&&step!=="idle"?" now":""));
+    d.append(el("span","e",s.icon),el("span","",s.label));tr.append(d);
+    spotEls[i].classList.toggle("done",stars.has(i));
+  });
+  $("#guide").textContent=step==="story"?"👂 Listen to Sunny…":step==="game"?"🎮 Play! Fill the bar to win a star.":
+    n===4?"🎉 You did it! Show this to the Tree Guide.":n?`⭐ ${n} of 4 stars! Tap another friend.`:"👆 Tap a friend on the tree to start.";
+  b.textContent="";
+  if(step==="idle"){
+    b.append(el("p","say",n===4?"Star 4 of 4! You won every game!":kind==="star"?`Star ${n} of 4!`:kind==="hello"?HELLO[helloI]:"Hi! I’m Sunny. Tap my friends on the tree and let’s play!"));
+    if(n===4)b.append(el("button","pill big","🎁 Show reward",()=>showReward(mistakes?2:3)));
+  }else if(step==="story"){
+    b.append(el("p","say",line),el("button","pill sm","⏭ Skip",()=>{stopSound();startGame(cur)}));
+  }else{
+    b.append(el("p","tip",GAMES[gs.c].tip));
+    const bar=el("div","bar"),fl=el("i");fl.id="fill";bar.append(fl);
+    const pf=el("div","play");pf.id="play";
+    b.append(bar,pf);
+  }
+}
+
+const spotEls=SPOTS.map((s,i)=>{
+  const b=el("button","spot","",()=>tapSpot(i));
+  b.append(el("span","si",s.icon),el("span","sl",s.label));
+  b.style.left=s.x+"%";b.style.top=s.y+"%";
+  $(".scene").appendChild(b);
+  return b;
+});
+$("#wake").onclick=()=>{
+  $("#start").hidden=true;$("#tree").classList.remove("sleep");
+  try{ctx()}catch(e){}
+  helloI=0;kind="hello";voice("h1",HELLO[0]);render();
+};
+$("#tree").onclick=()=>{
+  chirp(.12);rustle();celebrate(5);
+  if(step!=="idle"||$("#tree").classList.contains("sleep"))return;
+  helloI=1+(hi++%2);kind="hello";voice("h"+(helloI+1),HELLO[helloI]);render();
+};
+$("#amb").onclick=()=>{
+  if(ambOn)stopAmb();else startAmb();
+  $("#amb").setAttribute("aria-pressed",ambOn);
+  $("#amb").textContent=ambOn?"🔊":"🔈";
+};
+$("#rGiven").onclick=()=>{claimed.add(rTier);showReward(rTier)};
+$("#rClose").onclick=()=>{$("#reward").hidden=true};
+$("#rNext").onclick=resetAll;
+$("#restart").onclick=resetAll;
+render();
+
+/* open the page with #script on the end to see every line to record */
+if(location.hash==="#script"){
+  const L=[...FACTS.map((t,i)=>["f"+(i+1),t]),...GAMES.map((g,i)=>["g"+(i+1),g.say]),["w1",WIN],...HELLO.map((t,i)=>["h"+(i+1),t])];
+  $("main").hidden=true;$("#start").hidden=true;
+  const s=$("#scriptView");s.hidden=false;
+  s.innerHTML="<h1>Recording script</h1><p>Record each line and save it as the file name shown (MP3) in the audio folder.</p>"+L.map(([k,t])=>"<p><b>"+k+"-en.mp3</b><br>"+t+"</p>").join("");
+}
+</script>
+</body>
+</html>
